@@ -11,9 +11,12 @@ from .models import Member, PrayerRequest, Talent
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import render, get_object_or_404
+from .automation import update_engagement_statuses
 
 
 def dashboard(request):
+
+    update_engagement_statuses()
     """Homepage dashboard showing key church statistics."""
 
     today = date.today()

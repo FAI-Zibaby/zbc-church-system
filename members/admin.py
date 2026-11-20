@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from .models import Member, Family, Child, PrayerRequest, Talent
+from .models import Member, Family, Child, PrayerRequest, Talent, MeetingType, AttendanceRecord
+from .models import Member, Family, Child, PrayerRequest, Talent, MeetingType, AttendanceRecord
 
 
 class ChildInline(admin.TabularInline):
@@ -158,4 +160,15 @@ class TalentAdmin(admin.ModelAdmin):
             'fields': ('is_available_for_ministry', 'notes')
         }),
     )
-    
+
+@admin.register(MeetingType)
+class MeetingTypeAdmin(admin.ModelAdmin):
+    list_display = ('name', 'frequency', 'is_active')
+
+@admin.register(AttendanceRecord)
+class AttendanceRecordAdmin(admin.ModelAdmin):
+    list_display = ('date', 'meeting_type', 'member', 'is_present')
+    list_filter = ('date', 'meeting_type', 'is_present')
+    search_fields = ('member__first_name', 'member__last_name')
+    date_hierarchy = 'date'
+    autocomplete_fields = ['member']

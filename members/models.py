@@ -286,3 +286,46 @@ class Talent(models.Model):
         verbose_name = "Talent"
         verbose_name_plural = "Talents"
 
+class MeetingType(models.Model):
+    """The different church activities tracked for attendance."""
+    name = models.CharField(max_length=100)
+    frequency = models.CharField(
+        max_length=20,
+        choices=[('weekly', 'Weekly'), ('monthly', 'Monthly')],
+        default='weekly'
+    )
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = "Meeting Type"
+        verbose_name_plural = "Meeting Types"
+
+
+class AttendanceRecord(models.Model):
+    """A single attendance entry for a member at a specific meeting."""
+    member = models.ForeignKey(
+        Member, 
+        on_delete=models.CASCADE, 
+        related_name='attendance_records'
+    )
+    meeting_type = models.ForeignKey(
+        MeetingType, 
+        on_delete=models.CASCADE
+    )
+    date = models.DateField()
+    is_present = models.BooleanField(default=False)
+    notes = models.CharField(max_length=255, blank=True)
+
+    def __str__(self):
+        status = "Present" if self.is_present else "Absent"
+        return f"{self.member} - {self.meeting_type} ({self.date}) - {status}"
+
+    class Meta:
+        ordering = ['-date']
+        unique_together = ('member', 'meeting_type', 'date')
+        verbose_name = "Attendance Record"
+        verbose_name_plural = "Attendance Records"
