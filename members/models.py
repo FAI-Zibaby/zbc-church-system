@@ -78,8 +78,8 @@ class Member(models.Model):
     # Engagement status (Phase 1 — manual tracking)
     ENGAGEMENT_STATUS_CHOICES = [
         ('active', 'Active'),
-        ('warning', 'Warning (2-4 months inactive)'),
-        ('sleeping', 'Sleeping (4-6 months inactive)'),
+        ('warning', 'Warning (1+ month inactive)'),
+        ('sleeping', 'Sleeping (5+ months inactive)'),
         ('dormant', 'Dormant (1 year+ inactive)'),
     ]
     engagement_status = models.CharField(
@@ -287,13 +287,22 @@ class Talent(models.Model):
         verbose_name_plural = "Talents"
 
 class MeetingType(models.Model):
-    """The different church activities tracked for attendance."""
+    """The fixed recurring meetings of the church."""
+    MEETING_CHOICES = [
+        ('bible_study', 'Bible Study (Tuesday)'),
+        ('prayer', 'Prayer Meeting (Wednesday)'),
+        ('organ', "Organ's Meeting (Thursday)"),
+        ('christian', 'Christian Meeting (Monthly)'),
+        ('tithing', 'Tithing (Last Sunday)'),
+    ]
+
+    slug = models.CharField(max_length=20, choices=MEETING_CHOICES, unique=True)
     name = models.CharField(max_length=100)
-    frequency = models.CharField(
-        max_length=20,
-        choices=[('weekly', 'Weekly'), ('monthly', 'Monthly')],
-        default='weekly'
-    )
+    # ... rest of the model ...
+
+    is_core = models.BooleanField(
+        default=False, 
+        help_text="Check this if this meeting counts towards the member's overall engagement status.")
     is_active = models.BooleanField(default=True)
 
     def __str__(self):

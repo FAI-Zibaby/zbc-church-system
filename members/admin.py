@@ -1,4 +1,7 @@
 from django.contrib import admin
+from django.urls import path
+from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.utils.html import format_html
 from .models import Member, Family, Child, PrayerRequest, Talent
 from .models import Member, Family, Child, PrayerRequest, Talent, MeetingType, AttendanceRecord
@@ -163,10 +166,61 @@ class TalentAdmin(admin.ModelAdmin):
 
 @admin.register(MeetingType)
 class MeetingTypeAdmin(admin.ModelAdmin):
-    list_display = ('name', 'frequency', 'is_active')
-
+    list_display = ('name', 'slug', 'is_core', 'is_active')
 @admin.register(AttendanceRecord)
 class AttendanceRecordAdmin(admin.ModelAdmin):
+    list_display = ('date', 'meeting_type', 'member', 'is_present')
+    list_filter = ('date', 'meeting_type')
+    
+    # We will add a custom button to the admin change list page
+    change_list_template = "admin/attendance_changelist.html"
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path('take-attendance/', self.admin_site.admin_view(self.take_attendance_view), name='take-attendance'),
+        ]
+        return custom_urls + urls
+
+    def take_attendance_view(self, request):
+        """A custom view to show a grid of members for a specific date and meeting."""
+        if request.method == 'POST':
+            date = request.POST.get('date')
+            meeting_id = request.POST.get('meeting_type')
+            
+            if not date or not meeting_id:
+                messages.error(request, "Please select both a date and a meeting type.")
+                return redirect('..')
+                
+            meeting = MeetingType.objects.get(id=meeting_id)
+            
+            # Loop through all posted member IDs
+            for key, value in request.POST.items():
+                if key.startswith('member_'):
+                    member_id = key.split('_')[1]
+                    member = Member.objects.get(id=member_id)
+                    
+                    # Save or update the record
+                    AttendanceRecord.objects.update_or_create(
+                        member=member,
+                        meeting_type=meeting,
+                        date=date,
+                        defaults={'is_present': True}
+                    )
+            
+            messages.success(request, f"Attendance for {meeting.name} on {date} saved successfully!")
+            return redirect('..')
+
+        # GET request: show the form
+        meetings = MeetingType.objects.filter(is_active=True)
+        members = Member.objects.filter(is_active=True).order_by('last_name', 'first_name')
+        
+        context = {
+            'meetings': meetings,
+            'members': members,
+            'title': 'Take Attendance'
+        }
+        return render(request, 'admin/take_attendance.html', context)
     list_display = ('date', 'meeting_type', 'member', 'is_present')
     list_filter = ('date', 'meeting_type', 'is_present')
     search_fields = ('member__first_name', 'member__last_name')

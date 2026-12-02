@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'members',
+    'huey.contrib.djhuey',
 ]
 
 MIDDLEWARE = [
@@ -152,3 +153,10 @@ MAILERS = {
 # Media files (user uploads: photos, etc.)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+HUEY = {
+    'huey_class': 'huey.SqliteHuey',
+    'filename': BASE_DIR / 'tasks.sqlite3',
+    'immediate': True, # Set to True for development so it runs instantly
+}
+ATTENDANCE_TRACKING_START_DATE = '2026-01-12'
