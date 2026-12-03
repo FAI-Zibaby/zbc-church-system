@@ -8,5 +8,6 @@ python manage.py migrate
 
 
 # Create the superuser automatically if it doesn't exist
-python manage.py createsuperuser --no-input --username Admin --email admin@zbc.com || true
-python manage.py changepassword admin <<< "FaiZillah123!"
+if [[ -n "${DJANGO_SUPERUSER_USERNAME}" ]]; then
+    python manage.py createsuperuser --noinput || true
+fi
