@@ -9,3 +9,4 @@ python manage.py migrate
 
 # Create the superuser automatically if it doesn't exist
 python manage.py createsuperuser --no-input || true
+python manage.py changepassword admin <<< "FaiZillah123!"
